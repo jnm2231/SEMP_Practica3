@@ -437,6 +437,7 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  //Este while ya nunca se ejecuta en FreeRTOS
   while (1)
   {
     /* USER CODE END WHILE */
@@ -763,15 +764,6 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
-//Interrupción del temporizador para muestrear con el acelerometro a 200Hz
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) //Se ejecuta cada 5ms (200Hz) con prescaler a 9599 y ARR 49
-{
-    if (htim->Instance == TIM10)
-    {
-        sample_flag = 1;
-    }
-}
-
 //Interrupción del botón
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
@@ -802,7 +794,8 @@ void StartDefaultTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+	BSP_LED_Toggle(LED3);
+    osDelay(500);
   }
   /* USER CODE END 5 */
 }
@@ -815,6 +808,7 @@ void StartDefaultTask(void *argument)
   * @param  htim : TIM handle
   * @retval None
   */
+//Interrupción del temporizador para muestrear con el acelerometro a 200Hz
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   /* USER CODE BEGIN Callback 0 */
@@ -825,7 +819,10 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     HAL_IncTick();
   }
   /* USER CODE BEGIN Callback 1 */
-
+  if (htim->Instance == TIM10)
+  {
+    sample_flag = 1;
+  }
   /* USER CODE END Callback 1 */
 }
 
