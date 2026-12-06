@@ -34,6 +34,14 @@ typedef void (*fsm_button_change_cb_t)(fsm_button_t* p_fsm);
 struct fsm_button_t
 {
   fsm_t f; /*!< FSM struct */
+  uint32_t button_id;
+  uint32_t debounce_time;
+  uint32_t last_change;
+  uint32_t now;
+  uint32_t pressed_id;
+  uint32_t duration;
+  bool pressed;
+  fsm_button_change_cb_t change_cb;
 };
 
 /* Function prototypes -----------------------------------------------------------------*/

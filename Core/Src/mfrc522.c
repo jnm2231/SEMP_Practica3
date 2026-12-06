@@ -428,3 +428,13 @@ HAL_StatusTypeDef MFRC522_ReadUID(SPI_HandleTypeDef *hspi, uint8_t uid[10], uint
     // Se agotaron los tres niveles sin completar el UID
     return HAL_ERROR;
 }
+
+HAL_StatusTypeDef MFRC522_DetectAndReadUID(SPI_HandleTypeDef *hspi, uint8_t uid[10], uint8_t *uid_length)
+{
+    HAL_StatusTypeDef status = MFRC522_Request(hspi);
+
+    if (status != HAL_OK)
+        return status;
+
+    return MFRC522_ReadUID(hspi, uid, uid_length);
+}
