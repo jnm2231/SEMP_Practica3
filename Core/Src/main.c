@@ -64,6 +64,13 @@ const osThreadAttr_t defaultTask_attributes = {
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* USER CODE BEGIN PV */
+osThreadId_t ledBlueTaskHandle;
+const osThreadAttr_t ledBlueTask_attributes = {
+  .name = "ledBlueTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityAboveNormal,
+};
+
 typedef enum{
 	OPEN,
 	CLOSED,
@@ -105,6 +112,7 @@ static void MX_TIM10_Init(void);
 void StartDefaultTask(void *argument);
 
 /* USER CODE BEGIN PFP */
+void StartLedBlueTask(void *argument);
 
 /* USER CODE END PFP */
 
@@ -341,6 +349,8 @@ int main(void)
   /* USER CODE BEGIN 2 */
   BSP_LED_Init(LED6);
   BSP_LED_Init(LED5);
+  BSP_LED_Init(LED3);
+  BSP_LED_Init(LED4);
 
   I2C1_Desbloquear();
 
@@ -383,6 +393,7 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+  ledBlueTaskHandle = osThreadNew(StartLedBlueTask, NULL, &ledBlueTask_attributes);
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -747,14 +758,23 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
   * @retval None
   */
 /* USER CODE END Header_StartDefaultTask */
+void StartLedBlueTask(void *argument)
+{
+  uint32_t tick = osKernelGetTickCount();
+  for (;;)
+  {
+    BSP_LED_Toggle(LED6);
+    tick += 1000;          // Periodo exacto de 1000 ms (sin deriva)
+    osDelayUntil(tick);
+  }
+}
+
 void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN 5 */
   /* Infinite loop */
   for(;;)
   {
-	BSP_LED_Toggle(LED3);
-    osDelay(500);
   }
   /* USER CODE END 5 */
 }
