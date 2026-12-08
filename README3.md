@@ -49,3 +49,21 @@ Se diseña el sistema con **4 tareas** con prioridades fijas distintas asignadas
 
 **Protección de buses compartidos (I2C1 y SPI1):**
 - Se encapsulan las lecturas en funciones *wrapper* privadas (`Accel_ReadXYZ_Protected` y `Rfid_DetectAndReadUID_Protected`) que garantizan la liberación del mutex en todos los caminos de salida y usan timeouts acotados (`I2C_MUTEX_TIMEOUT_MS = 4 ms`, `SPI_MUTEX_TIMEOUT_MS = 50 ms`) coherentes con los deadlines de `AccelTask` y `RfidTask` para evitar bloqueos indefinidos.
+
+---
+
+**IMPLEMENTACIÓN DE TAREAS DE SENSORES (`AccelTask` y `RfidTask`)**
+
+Ambas tareas siguen un **patrón de activación híbrida**:
+- Cuando su bit de habilitación en `systemEvents` está a `0` (sistema en `OFF`), se bloquean indefinidamente con `osEventFlagsWait(..., osFlagsWaitAny | osFlagsNoClear, osWaitForever)` consumiendo ~0% de CPU. Se usa `osFlagsNoClear` porque el bit representa un estado persistente controlado por `DoorTask`.
+- Al despertar, reinician su referencia temporal (`next_tick = osKernelGetTickCount()`) y su estado interno para evitar ráfagas de recuperación de `osDelayUntil` y datos obsoletos de sesiones anteriores.
+
+- **`AccelTask` (`osPriorityHigh`, stack inicial 1024 B, periodo 5 ms / 200 Hz):**
+  - Muestrea el LSM303 a través de `Accel_ReadXYZ_Protected()` y almacena ventanas de 200 muestras (1 s) en `static int16_t accel_window[200][3]` (ubicada en `.bss` para no consumir 1200 B de la pila de la tarea).
+  - Calcula la media por eje para eliminar la componente gravitatoria y evalúa el módulo dinámico con `sqrtf()` (FPU). Si supera `TH_MAX = 7000.0f`, libera `vibrationSemHandle`.
+  - Sustituye al muestreo por interrupción de `TIM10` de P1 (se deja de arrancar `TIM10` en `main.c`).
+- **`RfidTask` (`osPriorityNormal`, stack inicial 1024 B, periodo 100 ms):**
+  - Sondea el MFRC522 a través de `Rfid_DetectAndReadUID_Protected()` y envía cualquier UID válido de 4 bytes a `rfidQueueHandle` con timeout `0` (no bloqueante), delegando la validación de permisos a `DoorTask`.
+  - Incluye filtrado antirepetición basado en presencia (`card_present`, `last_uid` y `miss_count` con umbral `RFID_ABSENCE_CYCLES = 3`, equivalente a 300 ms de ausencia continua) para evitar lecturas múltiples mientras la etiqueta permanece apoyada o ante microfallos RF puntuales.
+- **Validación en placa:** comprobado el bloqueo en `OFF` y la detección real de vibración (acelerómetro) y de tarjetas/llaveros con antirepetición (MFRC522).
+

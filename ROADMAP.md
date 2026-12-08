@@ -50,9 +50,9 @@ Guía de diseño e implementación de la Práctica 3 sobre **STM32F411E-DISCO** 
 ### Hoja de ruta de implementación
 - [x] **Paso 1:** Creación de la estructura modular `door_rtos.h` y `door_rtos.c` (conectada en `main.c`).
 - [x] **Paso 2:** Creación de los objetos de sincronización y protección de buses I2C1 y SPI1 mediante wrappers con mutex.
-- [ ] **Paso 3:** Implementación y prueba aislada de **`AccelTask`** (200 Hz, ventana 200 muestras, FPU, semáforo de vibración, bloqueo en `OFF`) *(siguiente)*.
-- [ ] **Paso 4:** Implementación y prueba aislada de **`RfidTask`** (sondeo 100 ms, SPI1 protegido, cola FIFO, antirepetición, bloqueo en `OFF`).
-- [ ] **Paso 5:** Integración de `lib/` en el build, implementación de **`DoorTask`** (20 ms) e integración de **`fsm_button`** (con `EXTI0` en ambos flancos) y **`fsm_door`** (UIDs válidos, FLASH, alarma).
+- [x] **Paso 3:** Implementación y prueba aislada de **`AccelTask`** (200 Hz, ventana 200 muestras, FPU, semáforo de vibración, bloqueo en `OFF`).
+- [x] **Paso 4:** Implementación y prueba aislada de **`RfidTask`** (sondeo 100 ms, SPI1 protegido, cola FIFO, antirepetición, bloqueo en `OFF`).
+- [ ] **Paso 5:** Integración de `lib/` en el build, implementación de **`DoorTask`** (20 ms) e integración de **`fsm_button`** (con `EXTI0` en ambos flancos) y **`fsm_door`** (UIDs válidos, FLASH, alarma) *(siguiente)*.
 - [ ] **Paso 6:** Integración de **`fsm_blink`** y gestión completa de LEDs (azul de estado, verde 2 s al abrir/cerrar, rojo de alarma).
 - [ ] **Paso 7:** Implementación de **`LogTask`**, `MessageBuffer`, `__io_putchar()` por ITM/SWV y los 5 logs obligatorios.
 - [ ] **Paso 8:** Integración completa y validación funcional en placa (todos los requisitos de P1 + P2 + P3).
