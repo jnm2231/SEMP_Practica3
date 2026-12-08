@@ -28,6 +28,7 @@
 #include "stm32f411e_discovery_accelerometer.h"
 #include "mfrc522.h"
 #include "flash_uid.h"
+#include "door_rtos.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -393,6 +394,7 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+  DoorRTOS_Init();
   ledBlueTaskHandle = osThreadNew(StartLedBlueTask, NULL, &ledBlueTask_attributes);
   /* USER CODE END RTOS_THREADS */
 
