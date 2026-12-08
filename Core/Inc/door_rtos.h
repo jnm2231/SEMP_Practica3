@@ -7,7 +7,7 @@
 /* Inicializa los objetos de sincronización y tareas del sistema de cerradura */
 void DoorRTOS_Init(void);
 
-/* Callback para invocar desde HAL_GPIO_EXTI_Callback cuando cambia PA0 */
+/* Atención a la interrupción del botón */
 void DoorRTOS_ButtonISRCallback(void);
 
 #endif

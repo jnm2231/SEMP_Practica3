@@ -3,6 +3,8 @@
 #include "cmsis_os.h"
 #include "FreeRTOS.h"
 #include "message_buffer.h"
+#include "stm32f411e_discovery_accelerometer.h"
+#include "mfrc522.h"
 
 /* ======================== Constantes ======================== */
 
@@ -16,6 +18,10 @@
 
 /* Tamaño del MessageBuffer de logs (en bytes) */
 #define LOG_BUFFER_SIZE    512U
+
+/* Timeouts mutex de bus (1 tick = 1 ms) */
+#define I2C_MUTEX_TIMEOUT_MS  4U
+#define SPI_MUTEX_TIMEOUT_MS  50U
 
 /* ======================== Objetos RTOS privados ======================== */
 
@@ -57,6 +63,39 @@ static const osEventFlagsAttr_t systemEvents_attributes = {
 
 //Buffer para los logs
 static MessageBufferHandle_t logMessageBufferHandle = NULL;
+
+extern SPI_HandleTypeDef hspi1;
+
+/* ======================== Acceso protegido a buses ======================== */
+
+//En vez de llamar directamente a las fucniones de los sensores, las llamamos a través de aquí para que el mutex proteja los recursos
+static bool Accel_ReadXYZ_Protected(int16_t xyz[3])
+{
+  if (osMutexAcquire(i2cMutexHandle, I2C_MUTEX_TIMEOUT_MS) != osOK)
+  {
+    return false;
+  }
+
+  BSP_ACCELERO_GetXYZ(xyz);
+
+  osMutexRelease(i2cMutexHandle);
+  return true;
+}
+
+static HAL_StatusTypeDef Rfid_DetectAndReadUID_Protected(uint8_t uid[10], uint8_t *uid_length)
+{
+  HAL_StatusTypeDef status;
+
+  if (osMutexAcquire(spiMutexHandle, SPI_MUTEX_TIMEOUT_MS) != osOK)
+  {
+    return HAL_TIMEOUT;
+  }
+
+  status = MFRC522_DetectAndReadUID(&hspi1, uid, uid_length);
+
+  osMutexRelease(spiMutexHandle);
+  return status;
+}
 
 /* ======================== Funciones públicas ======================== */
 
